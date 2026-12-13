@@ -4,6 +4,32 @@ All notable changes to `sidecomments` are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/).
 
+## 1.2 - 2026-12-13
+
+### Added
+
+- **Journal support, starting with Computational Linguistics.** Tested with
+  the official `clv2025.cls`: regular articles (one column, 6.75 × 10 in
+  page, odd/even pages) and the two-column `brief` and `pubrec` formats.
+  Highlights, arrows, frames, notes, resized tables and phrases that cross a
+  page break all land in the right place, and `[final]` restores the original
+  page size.
+- `examples/cl/`: a mock CL article on the official class, including the
+  two-column reference list that CL starts mid-page with `\starttwocolumn`.
+  Build it with `make cl`; `make zips` creates `dist/cl.zip` for Overleaf.
+- `docs/cl.png`: a screenshot of that demo, shown in the README.
+
+### Fixed
+
+- **Pages that switch from one to two columns mid-page.** On such a page
+  (CL's `\starttwocolumn`, or `\twocolumn[...]` with a full-width header),
+  the whole page used to be treated as two-column: a multi-line phrase in the
+  one-column part was split at the page middle and its right half ran into
+  the margin. Each comment now remembers whether it was typeset at full text
+  width, so highlights above the switch span the full width and those below
+  it follow their column. The same applies to comments in `figure*` and
+  `table*`.
+
 ## 1.1.1 - 2026-11-18
 
 ### Fixed

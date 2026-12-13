@@ -13,6 +13,11 @@ submission.
 |---|---|---|---|
 | ![ARR](docs/arr.png) | ![ICLR](docs/iclr.png) | ![CVPR](docs/cvpr.png) | ![AAAI](docs/aaai.png) |
 
+Journals work the same way. Computational Linguistics (`clv2025.cls`), with
+its small 6.75 × 10 in page and odd/even layout:
+
+![Computational Linguistics](docs/cl.png)
+
 Highlights follow the text wherever it goes: across lines, from one column
 into the next, onto the next page (below any full-width figure there), and
 into tables shrunk with `\resizebox`:
@@ -20,7 +25,9 @@ into tables shrunk with `\resizebox`:
 ![Highlights across a column break, a page break, and in a resized table](docs/spanning.png)
 
 Tested with the official templates: ACL/ARR `acl.sty` (review mode), ICLR 2027,
-the CVPR author kit (review mode), and AAAI-27. It works with any other class
+the CVPR author kit (review mode), AAAI-27, and the Computational Linguistics
+journal class `clv2025.cls` (regular articles, and the two-column `brief` and
+`pubrec` formats). It works with any other class
 too (NeurIPS, ICML, IEEE, plain `article`), on pdfLaTeX, XeLaTeX and LuaLaTeX.
 
 ## Quick start
@@ -136,6 +143,10 @@ These can also be set later in the preamble with `\scsetup{width=6cm}`.
 
 `examples/<venue>/main.tex` is a short mock paper with comments on text, a
 figure, a table and an equation, built on the official style files.
+`examples/cl/main.tex` is a mock Computational Linguistics journal article,
+with comments in the abstract, a numbered list, a quotation, an equation, a
+figure, a resized table, a phrase that crosses a page break, and the
+two-column reference list CL starts mid-page.
 `examples/spanning/main.tex` is a plain two-column paper with a comment on a
 cell of a resized table, a phrase that crosses a column break, and one that
 crosses a page break (the image above).

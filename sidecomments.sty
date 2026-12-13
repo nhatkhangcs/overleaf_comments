@@ -19,7 +19,7 @@
 %% Released under the MIT license.
 
 \NeedsTeXFormat{LaTeX2e}[2022/06/01]
-\ProvidesExplPackage{sidecomments}{2026/11/18}{1.1.1}
+\ProvidesExplPackage{sidecomments}{2026/12/13}{1.2}
   {Visual side-margin review comments with arrows}
 
 % ---------------------------------------------------------------------------
@@ -174,6 +174,15 @@
     \prop_gput:cnV { g__sc_ \l__sc_id_tl _prop } { name }  \l__sc_name_tl
     \prop_gput:cnn { g__sc_ \l__sc_id_tl _prop } { text }  {#5}
     \prop_gput:cnV { g__sc_ \l__sc_id_tl _prop } { ctx }   \l__sc_ctx_tl
+    % full width: typeset in one-column mode or across both columns (the
+    % one-column top of a page that switches to two columns, figure*, ...)
+    \prop_gput:cne { g__sc_ \l__sc_id_tl _prop } { fw }
+      {
+        \bool_lazy_or:nnTF
+          { ! \legacy_if_p:n { @twocolumn } }
+          { \dim_compare_p:nNn { \hsize } > { \columnwidth + 1pt } }
+          { 1 } { 0 }
+      }
     \str_case:nn {#2}
       {
         { phrase }
@@ -484,12 +493,20 @@
       }
   }
 
+% true while handling a comment that was typeset at full text width
+\bool_new:N \l__sc_fw_bool
+\cs_new_protected:Npn \__sc_set_fw:n #1
+  {
+    \bool_set:Nn \l__sc_fw_bool
+      { \int_compare_p:nNn { 0 \sc@get {#1} { fw } } = { 1 } }
+  }
+
 % column boundaries around horizontal position #1
 \cs_new_protected:Npn \__sc_column:n #1
   {
     \dim_set_eq:NN \l__sc_colL_dim \l__sc_Lx_dim
     \dim_set_eq:NN \l__sc_colR_dim \l__sc_Rx_dim
-    \legacy_if:nT { @twocolumn }
+    \bool_if:nT { \legacy_if_p:n { @twocolumn } && ! \l__sc_fw_bool }
       {
         \dim_compare:nNnTF {#1} > { \l__sc_Lx_dim + \columnwidth + 0.5 \columnsep }
           { \dim_set:Nn \l__sc_colL_dim { \l__sc_Rx_dim - \columnwidth } }
@@ -517,7 +534,7 @@
 % column index (0 left, 1 right) of horizontal position #1
 \cs_new:Npn \__sc_colidx:n #1
   {
-    \legacy_if:nTF { @twocolumn }
+    \bool_if:nTF { \legacy_if_p:n { @twocolumn } && ! \l__sc_fw_bool }
       {
         \dim_compare:nNnTF {#1} > { \l__sc_Lx_dim + \columnwidth + 0.5 \columnsep }
           { 1 } { 0 }
@@ -543,6 +560,7 @@
 
 \cs_new_protected:Npn \__sc_hl_phrase:n #1
   {
+    \__sc_set_fw:n {#1}
     \tl_set:Ne \l__sc_ctxid_tl { \sc@get {#1} { ctx } }
     \bool_set:Nn \l__sc_sp_bool
       {
@@ -665,6 +683,7 @@
 
 \cs_new_protected:Npn \__sc_prepare_item:n #1
   {
+    \__sc_set_fw:n {#1}
     \__sc_pos:ne { s- #1 } { \sc@get {#1} { ctx } }
     \dim_set_eq:NN \l__sc_xs_dim \l__sc_px_dim
     \dim_set_eq:NN \l__sc_ys_dim \l__sc_py_dim

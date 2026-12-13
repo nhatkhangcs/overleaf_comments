@@ -1,0 +1,151 @@
+% Computational Linguistics -- official clv2025.cls (journal article)
+\documentclass{clv2025}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{lipsum}
+
+% ---------------------------------------------------------------------------
+% Visual review comments. Use \usepackage[final]{sidecomments} to hide them
+% all and get back the original page size (for submission).
+% ---------------------------------------------------------------------------
+\usepackage{sidecomments}
+\screviewer{KV}{Khang}{blue}               % -> \KV, \KVnote, \KVbox
+\screviewer{AB}{Reviewer 2}{red!80!black}  % -> \AB, \ABnote, \ABbox
+
+\issue{1}{1}{2026}
+\runningtitle{Calibrating LLM Judges}
+\runningauthor{Anonymous}
+
+\begin{document}
+
+\title{Calibrating LLM Judges for Long-Form Evaluation}
+
+\author{Anonymous Author}
+\affilblock{
+  \affil{Anonymous Institution}
+}
+
+\maketitle
+
+\begin{abstract}
+Large language models are increasingly used as \KV{automatic evaluators}{Say
+\emph{LLM-as-a-judge} here; it is the term reviewers will search for.} for
+open-ended generation. We study how reliable such evaluators are when the
+candidate outputs are long, and we propose a calibration method that
+\AB{reduces position bias by 43\%}{43\% relative or absolute? Please give the
+baseline number.} on three benchmarks, while adding negligible cost.
+\end{abstract}
+
+\section{Introduction}
+
+Evaluating free-form text is slow and expensive, so recent work replaces
+human raters with a strong model that scores or ranks candidate answers.
+These judges, however, are known to prefer the first answer they see, to
+favour longer responses, and to reward their own style. \AB{In this article
+we show that all three biases grow with the length of the candidates, and
+that a single calibration step removes most of them.}{This sentence is the
+main claim. Make sure Section~\ref{sec:exp} actually tests all three biases;
+currently only position bias is measured.}
+
+Our contributions are threefold:
+\begin{enumerate}
+  \item a controlled benchmark of long-form comparisons;\KVnote{Add a footnote
+    with the dataset license.}
+  \item \KV{a calibration that needs only one extra forward pass}{Is this true
+    for the pairwise setting too? Please state the cost for both.};
+  \item a release of code and data.
+\end{enumerate}
+
+\begin{quote}
+\KV{A judge that cannot read the whole answer will grade the part it can
+read.}{Nice framing. Cite where this quote comes from, or drop the quote
+environment.}
+\end{quote}
+
+\lipsum[1-2]
+
+\section{Method}
+
+Let $p_\theta(a \succ b)$ be the probability that the judge prefers answer
+$a$ over answer $b$. We define the calibrated preference as
+\begin{equation}
+  \KVbox{$\displaystyle \tilde p(a \succ b) = \sigma\!\left(\operatorname{logit}
+  p_\theta(a\succ b) - \hat\beta_{\mathrm{pos}} - \hat\beta_{\mathrm{len}}\,
+  \Delta\ell\right)$}{Define $\Delta\ell$ (characters or tokens?) and say how
+  $\hat\beta$ is fitted.}
+\end{equation}
+where $\sigma$ is the logistic function. The bias terms are estimated on a
+small held-out set of \AB{1{,}000 pairs}{Is 1k pairs enough? Report variance
+across 5 random held-out sets.} whose gold labels are known to be balanced.
+
+\lipsum[3-4]
+
+\begin{figure}[t]
+  \centering
+  \ABbox{\includegraphics[width=0.75\linewidth]{example-image-a}}{The axis
+    labels are unreadable when printed. Use at least 8pt fonts.}
+  \caption{Position bias as a function of candidate length.}
+  \label{fig:bias}
+\end{figure}
+
+\section{Experiments}
+\label{sec:exp}
+
+Table~\ref{tab:main} reports agreement with human preferences. The table is
+scaled to the text width, and a comment on a single cell still points at
+that cell.
+
+\begin{table}[t]
+  \caption{Agreement (\%) with human preferences.}
+  \label{tab:main}
+  \centering
+  \resizebox{\linewidth}{!}{%
+    \begin{tabular}{lcccc}
+      \toprule
+      Method & MT-Bench & Arena & LongEval & Avg. \\
+      \midrule
+      Judge only     & 66.0 & 61.2 & 54.8 & 60.7 \\
+      Swap \& average & 68.4 & 63.0 & 57.1 & 62.8 \\
+      Ours           & 70.3 & \KV{65.9}{Previously 64.1. Which number is
+        final?} & 63.2 & 66.5 \\
+      \bottomrule
+    \end{tabular}}
+\end{table}
+
+\lipsum[5-8]
+
+\KV{The gains are largest on the longest inputs, where the uncalibrated judge
+is close to chance: on LongEval the agreement rises by more than eight points,
+while on the short MT-Bench prompts it rises by about four. This pattern holds
+for every judge we tested, from the smallest open model to the largest
+proprietary one, and it suggests that length bias, not position bias, is the
+main obstacle to reliable long-form evaluation.}{This sentence crosses the
+page break; every line of it is highlighted on both pages.}
+
+\lipsum[9-11]
+
+\section{Conclusion}
+
+We showed that LLM judges become less reliable as candidates get longer and
+that a lightweight calibration fixes most of the problem. \KV{We hope this
+work encourages the community to report calibrated scores.}{Too vague; end
+with a concrete recommendation instead.}
+
+% CL sets the reference list in two columns; the switch happens mid-page
+\starttwocolumn
+\begin{thebibliography}{}
+\bibitem[Chiang and Lee(2023)]{chiang2023}
+Chiang, Cheng-Han and Hung-yi Lee. 2023. Can large language models be an
+alternative to human evaluations? In \emph{Proceedings of ACL}.
+\bibitem[Wang et~al.(2023)]{wang2023}
+Wang, Peiyi, Lei Li, Liang Chen, et~al. 2023. \KV{Large language models are not
+fair evaluators.}{Cite the published version, not the preprint.} \emph{arXiv
+preprint arXiv:2305.17926}.
+\bibitem[Zheng et~al.(2023)]{zheng2023}
+Zheng, Lianmin, Wei-Lin Chiang, Ying Sheng, et~al. 2023. Judging LLM-as-a-judge
+with MT-Bench and Chatbot Arena. In \emph{Advances in Neural Information
+Processing Systems}.
+\end{thebibliography}
+
+\end{document}

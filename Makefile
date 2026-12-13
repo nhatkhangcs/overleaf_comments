@@ -1,4 +1,4 @@
-VENUES := arr iclr cvpr aaai spanning
+VENUES := arr iclr cvpr aaai cl spanning
 
 .PHONY: all clean zips $(VENUES)
 
